@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -45,7 +46,7 @@ public class Emotes {
         if (current == null) prevView = mc.gameSettings.thirdPersonView;
         current = e;
         ticks = 0;
-        mc.gameSettings.thirdPersonView = 2; // front view so you can see it
+        mc.gameSettings.thirdPersonView = 1; // second perspective (behind you)
     }
 
     public static void stop() {
@@ -74,6 +75,16 @@ public class Emotes {
                     new EmoteModel(rp.getMainModel(), slim), "mainModel", "field_77045_g");
         }
         modelsInstalled = true;
+    }
+
+    /** Left click stops the emote (and is swallowed so it doesn't also hit). */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onMouse(MouseEvent e) {
+        if (current != null && e.buttonstate && e.button == 0
+                && Minecraft.getMinecraft().currentScreen == null) {
+            stop();
+            e.setCanceled(true);
+        }
     }
 
     // ---- whole-body transforms (bounce / spin) ----

@@ -12,8 +12,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 /**
  * Touch-friendly ways to open the menus (for PojavLauncher and other
  * devices without a keyboard):
- *   - "Abdo Client" and "Emotes" buttons in the pause menu
- *   - /abdo and /abdo emotes chat commands
+ *   - "ARFA Client" and "Emotes" buttons in the pause menu
+ *   - /arfa and /arfa emotes chat commands
  */
 public class MobileSupport extends CommandBase {
 
@@ -38,7 +38,7 @@ public class MobileSupport extends CommandBase {
     @SubscribeEvent
     public void onInit(GuiScreenEvent.InitGuiEvent.Post e) {
         if (e.gui instanceof GuiIngameMenu) {
-            e.buttonList.add(new GuiButton(BTN_SETTINGS, 4, 4, 100, 20, "Abdo Client"));
+            e.buttonList.add(new GuiButton(BTN_SETTINGS, 4, 4, 100, 20, "ARFA Client"));
             e.buttonList.add(new GuiButton(BTN_EMOTES, 4, 28, 100, 20, "Emotes"));
         }
     }
@@ -51,16 +51,16 @@ public class MobileSupport extends CommandBase {
         else if (e.button.id == BTN_EMOTES) mc.displayGuiScreen(new EmoteGui());
     }
 
-    // ---- /abdo command ----
+    // ---- /arfa command ----
 
     @Override
     public String getCommandName() {
-        return "abdo";
+        return "arfa";
     }
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/abdo [emotes|hud|stop]";
+        return "/arfa [emotes|hud|stop]";
     }
 
     @Override
@@ -78,6 +78,6 @@ public class MobileSupport extends CommandBase {
         String a = args.length > 0 ? args[0].toLowerCase() : "";
         if (a.equals("stop")) { Emotes.stop(); return; }
         pending = a.equals("emotes") ? 2 : a.equals("hud") ? 3 : 1;
-        sender.addChatMessage(new ChatComponentText("Opening Abdo Client..."));
+        sender.addChatMessage(new ChatComponentText("Opening ARFA Client..."));
     }
 }

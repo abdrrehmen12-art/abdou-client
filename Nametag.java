@@ -56,15 +56,10 @@ public class Nametag {
         wr.pos(x0 - 1, 8, 0).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
         wr.pos(x1 + 1, 8, 0).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
         wr.pos(x1 + 1, -1, 0).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-        // white icon square
-        wr.pos(x0, -1, 0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        wr.pos(x0, 8, 0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        wr.pos(x0 + icon, 8, 0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        wr.pos(x0 + icon, -1, 0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
         t.draw();
         GlStateManager.enableTexture2D();
 
-        fr.drawString("A", x0 + (icon - fr.getStringWidth("A")) / 2 + 1, 0, 0x15111F);
+        Ui.logo(x0, -1, icon);
         fr.drawString(name, x0 + icon + gap, 0, -1);
 
         GlStateManager.enableLighting();

@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-@Mod(modid = FpsClientMod.MODID, name = "Abdo Client", version = "1.0",
+@Mod(modid = FpsClientMod.MODID, name = "ARFA Client", version = "1.0",
         clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class FpsClientMod {
     public static final String MODID = "fpsclient";
@@ -24,15 +24,21 @@ public class FpsClientMod {
     public static KeyBinding keyEmotes;
     public static KeyBinding keySettings;
     public static KeyBinding keyToggleSprint;
+    public static KeyBinding keyQuickEmote;
+    public static KeyBinding keyFreeLook;
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         Settings.load(new File(mc.mcDataDir, "config/fpsclient.cfg"));
 
-        keyEmotes = new KeyBinding("Emote menu", Keyboard.KEY_B, "Abdo Client");
-        keySettings = new KeyBinding("Client settings", Keyboard.KEY_RSHIFT, "Abdo Client");
-        keyToggleSprint = new KeyBinding("Toggle sprint", Keyboard.KEY_NONE, "Abdo Client");
+        keyEmotes = new KeyBinding("Emote menu", Keyboard.KEY_B, "ARFA Client");
+        keySettings = new KeyBinding("Client settings", Keyboard.KEY_RSHIFT, "ARFA Client");
+        keyToggleSprint = new KeyBinding("Toggle sprint", Keyboard.KEY_NONE, "ARFA Client");
+        keyQuickEmote = new KeyBinding("Quick emote (first emote)", Keyboard.KEY_X, "ARFA Client");
+        keyFreeLook = new KeyBinding("Free look (hold)", Keyboard.KEY_LMENU, "ARFA Client");
+        ClientRegistry.registerKeyBinding(keyFreeLook);
+        ClientRegistry.registerKeyBinding(keyQuickEmote);
         ClientRegistry.registerKeyBinding(keyToggleSprint);
         ClientRegistry.registerKeyBinding(keyEmotes);
         ClientRegistry.registerKeyBinding(keySettings);
@@ -45,6 +51,7 @@ public class FpsClientMod {
         FMLCommonHandler.instance().bus().register(noHurt);
         MinecraftForge.EVENT_BUS.register(new MenuHooks());
         MinecraftForge.EVENT_BUS.register(new OldAnimations());
+        MinecraftForge.EVENT_BUS.register(new FreeLook());
         MobileSupport mobile = new MobileSupport();
         MinecraftForge.EVENT_BUS.register(mobile);
         ClientCommandHandler.instance.registerCommand(mobile);
@@ -65,6 +72,7 @@ public class FpsClientMod {
 
         Emotes.tick();
         MobileSupport.tick();
+        FreeLook.update(mc);
 
         if (keyToggleSprint.isPressed()) {
             Settings.toggleSprint = !Settings.toggleSprint;
@@ -79,6 +87,8 @@ public class FpsClientMod {
             mc.displayGuiScreen(new SettingsGui());
         } else if (keyEmotes.isPressed() && mc.theWorld != null) {
             mc.displayGuiScreen(new EmoteGui());
+        } else if (keyQuickEmote.isPressed() && mc.theWorld != null) {
+            Emotes.start(Emotes.Emote.values()[0]);
         }
     }
 }

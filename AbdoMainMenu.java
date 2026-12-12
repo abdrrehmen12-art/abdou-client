@@ -63,15 +63,15 @@ public class AbdoMainMenu extends GuiScreen {
         float intro = easeOut(t / 0.8F);
         int bob = (int) Math.round(Math.sin(t * 1.6F) * 2.5F);
         float pulse = 0.5F + 0.5F * (float) Math.sin(t * 1.3F);
-        int logoY = cy - 124 + bob - (int) ((1F - intro) * 16F);
+        int logoY = cy - 138 + bob - (int) ((1F - intro) * 16F);
         for (int k = 0; k < 5; k++) {
-            int rad = 44 + k * 9;
-            Ui.circle(cx, logoY + 28, rad, Ui.alpha(0x338B40F2, intro * (0.35F + 0.4F * pulse) * (1F - k / 5F)));
+            int rad = 52 + k * 9;
+            Ui.circle(cx, logoY + 36, rad, Ui.alpha(0x338B40F2, intro * (0.35F + 0.4F * pulse) * (1F - k / 5F)));
         }
-        Ui.logo(cx - 28, logoY, 56);
+        Ui.logo(cx - 36, logoY, 72);
 
         // title + subtitle fade in
-        String title = "ABDO CLIENT";
+        String title = "ARFA CLIENT";
         float ts = 2.2F;
         int tAlpha = (int) (255 * easeOut((t - 0.15F) / 0.6F));
         if (tAlpha > 4) {
@@ -107,7 +107,7 @@ public class AbdoMainMenu extends GuiScreen {
             }
         }
 
-        fr.drawString("Abdo Client 1.0", 6, height - 12, Ui.MUTED);
+        fr.drawString("ARFA Client 1.0", 6, height - 12, Ui.MUTED);
     }
 
     private void drawOrbs(float t) {

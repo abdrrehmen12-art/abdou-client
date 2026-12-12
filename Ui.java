@@ -1,13 +1,24 @@
 package com.fpsclient;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.util.Base64;
+
+import javax.imageio.ImageIO;
+
+import org.lwjgl.opengl.GL11;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 
-/** Small drawing toolkit for the Abdo Client menus. */
+/** Small drawing toolkit for the ARFA Client menus. */
 public class Ui {
     public static final int ACCENT = 0xFF8B40F2;
     public static final int ACCENT_HOVER = 0xFFA566FF;
@@ -52,19 +63,39 @@ public class Ui {
         rrect(kx, y + 2, kx + 8, y + 10, 4, 0xFFFFFFFF);
     }
 
-    /** The Abdo logo: a white rounded tile with a clean, sharp "A" cut into it. */
-    public static void logo(int x, int y, int s) {
-        rrect(x, y, x + s, y + s, Math.max(3, s / 4), 0xFFFFFFFF);
+    private static ResourceLocation logoTex;
+    private static boolean logoFailed;
 
-        float top = y + s * 0.22F, bot = y + s * 0.78F, cx = x + s / 2F;
-        float half = s * 0.25F, t = s * 0.15F;
-        int ink = 0xFF15111F;
-        // left leg, right leg (bottom-left, bottom-right, top-right, top-left)
-        quad(cx - half - t / 2, bot, cx - half + t / 2, bot, cx + t / 2, top, cx - t / 2, top, ink);
-        quad(cx + half - t / 2, bot, cx + half + t / 2, bot, cx + t / 2, top, cx - t / 2, top, ink);
-        // crossbar
-        float yb = top + (bot - top) * 0.62F, hw = half * 0.62F, bh = Math.max(1F, s * 0.075F);
-        quad(cx - hw, yb + bh, cx + hw, yb + bh, cx + hw, yb, cx - hw, yb, ink);
+    private static ResourceLocation logoLocation() {
+        if (logoTex == null && !logoFailed) {
+            try {
+                byte[] data = Base64.getDecoder().decode(LogoData.PNG_BASE64);
+                BufferedImage img = ImageIO.read(new ByteArrayInputStream(data));
+                DynamicTexture tex = new DynamicTexture(img);
+                logoTex = Minecraft.getMinecraft().getTextureManager().getDynamicTextureLocation("arfa_logo", tex);
+                GlStateManager.bindTexture(tex.getGlTextureId());
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            } catch (Throwable t) {
+                logoFailed = true;
+            }
+        }
+        return logoTex;
+    }
+
+    /** The ARFA logo (square, s x s GUI pixels). */
+    public static void logo(int x, int y, int s) {
+        ResourceLocation r = logoLocation();
+        if (r == null) {
+            rrect(x, y, x + s, y + s, Math.max(3, s / 4), ACCENT);
+            return;
+        }
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.color(1F, 1F, 1F, 1F);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(r);
+        Gui.drawScaledCustomSizeModalRect(x, y, 0F, 0F, 256, 256, s, s, 256F, 256F);
+        GlStateManager.disableBlend();
     }
 
     private static void quad(float x1, float y1, float x2, float y2, float x3, float y3,
@@ -104,13 +135,13 @@ public class Ui {
         return out;
     }
 
-    /** Logo + "ABDO" title + subtitle, with a divider underneath. */
+    /** Logo + "ARFA" title + subtitle, with a divider underneath. */
     public static void header(FontRenderer fr, int px, int py, int pw, String subtitle) {
         logo(px + 12, py + 12, 28);
         GlStateManager.pushMatrix();
         GlStateManager.translate(px + 48, py + 13, 0);
         GlStateManager.scale(1.5F, 1.5F, 1F);
-        fr.drawString("ABDO", 0, 0, 0xFFFFFF);
+        fr.drawString("ARFA", 0, 0, 0xFFFFFF);
         GlStateManager.popMatrix();
         fr.drawString(subtitle, px + 48, py + 29, MUTED);
         Gui.drawRect(px + 12, py + 47, px + pw - 12, py + 48, 0x22FFFFFF);

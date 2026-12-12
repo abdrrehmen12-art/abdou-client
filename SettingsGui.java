@@ -6,7 +6,7 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 
-/** Main Abdo Client menu. */
+/** Main ARFA Client menu. */
 public class SettingsGui extends GuiScreen {
     private static final int PW = 260, PH = 258;
     private static final String[] NAMES = {
