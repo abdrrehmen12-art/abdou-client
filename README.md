@@ -44,3 +44,8 @@ Create a free GitHub repo, upload the contents of this folder (including the hid
 
 ## OptiFine
 OptiFine can't be bundled (it's separate, proprietary software). Download **OptiFine 1.8.9 HD U M5** from optifine.net, and put that jar in the same `mods` folder as AbdoClient. Both work together on Forge 1.8.9. Do not run the OptiFine installer on the Forge profile; just drop it in `mods`.
+
+## Latest
+- **No hurt cam**: removes the camera shake when you take damage (toggle in the menu, on by default).
+- **Clean title screen** replaces the vanilla main menu (Singleplayer, Multiplayer, Options, Mods, Quit).
+- Fixed: after an emote ended the player could stay tilted/twisted.

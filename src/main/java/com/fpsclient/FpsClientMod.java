@@ -40,6 +40,10 @@ public class FpsClientMod {
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new Emotes());
         MinecraftForge.EVENT_BUS.register(new Nametag());
+        NoHurtCam noHurt = new NoHurtCam();
+        MinecraftForge.EVENT_BUS.register(noHurt);
+        FMLCommonHandler.instance().bus().register(noHurt);
+        MinecraftForge.EVENT_BUS.register(new MenuHooks());
         MobileSupport mobile = new MobileSupport();
         MinecraftForge.EVENT_BUS.register(mobile);
         ClientCommandHandler.instance.registerCommand(mobile);

@@ -30,6 +30,10 @@ public class EmoteModel extends ModelPlayer {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks,
                                   float netHeadYaw, float headPitch, float scale, Entity entity) {
+        // ModelBiped never resets these, so a finished emote would leave you tilted
+        bipedBody.rotateAngleY = 0F;
+        bipedBody.rotateAngleZ = 0F;
+        bipedHead.rotateAngleZ = 0F;
         super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entity);
 
         if (Emotes.current != null && entity == Minecraft.getMinecraft().thePlayer) {

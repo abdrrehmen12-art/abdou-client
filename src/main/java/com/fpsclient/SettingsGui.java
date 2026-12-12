@@ -8,9 +8,9 @@ import net.minecraft.client.gui.GuiScreen;
 
 /** Main Abdo Client menu. */
 public class SettingsGui extends GuiScreen {
-    private static final int PW = 260, PH = 214;
+    private static final int PW = 260, PH = 236;
     private static final String[] NAMES = {
-            "FPS counter", "CPS counter", "Keystrokes", "Own nametag", "Toggle sprint"};
+            "FPS counter", "CPS counter", "Keystrokes", "Own nametag", "Toggle sprint", "No hurt cam"};
     private static final String[] BUTTONS = {"Edit HUD", "Emotes", "FPS boost"};
 
     private int px, py;
@@ -28,7 +28,8 @@ public class SettingsGui extends GuiScreen {
             case 1: return Settings.showCps;
             case 2: return Settings.keystrokes;
             case 3: return Settings.ownNametag;
-            default: return Settings.toggleSprint;
+            case 4: return Settings.toggleSprint;
+            default: return Settings.noHurtCam;
         }
     }
 
@@ -38,7 +39,8 @@ public class SettingsGui extends GuiScreen {
             case 1: Settings.showCps = !Settings.showCps; break;
             case 2: Settings.keystrokes = !Settings.keystrokes; break;
             case 3: Settings.ownNametag = !Settings.ownNametag; break;
-            default: Settings.toggleSprint = !Settings.toggleSprint; break;
+            case 4: Settings.toggleSprint = !Settings.toggleSprint; break;
+            default: Settings.noHurtCam = !Settings.noHurtCam; break;
         }
         Settings.save();
     }

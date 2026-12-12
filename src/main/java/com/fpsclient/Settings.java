@@ -10,6 +10,7 @@ public class Settings {
     public static boolean keystrokes = true;
     public static boolean ownNametag = true;
     public static boolean toggleSprint = false;
+    public static boolean noHurtCam = true;
 
     /** HUD element positions / scales, indexed by Hud.FPS, Hud.CPS, Hud.KEYS, Hud.SPRINT. */
     public static final int[] DEF_X = {4, 4, 4, 4};
@@ -27,6 +28,7 @@ public class Settings {
         keystrokes = cfg.get("hud", "keystrokes", true).getBoolean();
         ownNametag = cfg.get("hud", "ownNametag", true).getBoolean();
         toggleSprint = cfg.get("hud", "toggleSprint", false).getBoolean();
+        noHurtCam = cfg.get("hud", "noHurtCam", true).getBoolean();
         for (int i = 0; i < Hud.COUNT; i++) {
             x[i] = cfg.get("layout", "x" + i, DEF_X[i]).getInt();
             y[i] = cfg.get("layout", "y" + i, DEF_Y[i]).getInt();
@@ -42,6 +44,7 @@ public class Settings {
         cfg.get("hud", "keystrokes", true).set(keystrokes);
         cfg.get("hud", "ownNametag", true).set(ownNametag);
         cfg.get("hud", "toggleSprint", false).set(toggleSprint);
+        cfg.get("hud", "noHurtCam", true).set(noHurtCam);
         for (int i = 0; i < Hud.COUNT; i++) {
             cfg.get("layout", "x" + i, DEF_X[i]).set(x[i]);
             cfg.get("layout", "y" + i, DEF_Y[i]).set(y[i]);
