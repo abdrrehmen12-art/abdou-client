@@ -29,6 +29,7 @@ public class MobileSupport extends CommandBase {
         if (pending == 0 || mc.currentScreen != null) return;
         if (pending == 1) mc.displayGuiScreen(new SettingsGui());
         else if (pending == 2) mc.displayGuiScreen(new EmoteGui());
+        else if (pending == 3) mc.displayGuiScreen(new HudEditorGui());
         pending = 0;
     }
 
@@ -59,7 +60,7 @@ public class MobileSupport extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/abdo [emotes]";
+        return "/abdo [emotes|hud|stop]";
     }
 
     @Override
@@ -74,7 +75,9 @@ public class MobileSupport extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
-        pending = (args.length > 0 && args[0].equalsIgnoreCase("emotes")) ? 2 : 1;
+        String a = args.length > 0 ? args[0].toLowerCase() : "";
+        if (a.equals("stop")) { Emotes.stop(); return; }
+        pending = a.equals("emotes") ? 2 : a.equals("hud") ? 3 : 1;
         sender.addChatMessage(new ChatComponentText("Opening Abdo Client..."));
     }
 }

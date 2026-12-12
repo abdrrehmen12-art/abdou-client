@@ -23,6 +23,7 @@ public class FpsClientMod {
 
     public static KeyBinding keyEmotes;
     public static KeyBinding keySettings;
+    public static KeyBinding keyToggleSprint;
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
@@ -31,6 +32,8 @@ public class FpsClientMod {
 
         keyEmotes = new KeyBinding("Emote menu", Keyboard.KEY_B, "Abdo Client");
         keySettings = new KeyBinding("Client settings", Keyboard.KEY_RSHIFT, "Abdo Client");
+        keyToggleSprint = new KeyBinding("Toggle sprint", Keyboard.KEY_NONE, "Abdo Client");
+        ClientRegistry.registerKeyBinding(keyToggleSprint);
         ClientRegistry.registerKeyBinding(keyEmotes);
         ClientRegistry.registerKeyBinding(keySettings);
 
@@ -45,11 +48,26 @@ public class FpsClientMod {
 
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent e) {
-        if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
+
+        if (e.phase == TickEvent.Phase.START) {
+            // toggle sprint: hold the vanilla sprint key down for the player
+            if (Settings.toggleSprint && mc.thePlayer != null && mc.currentScreen == null) {
+                KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), true);
+            }
+            return;
+        }
 
         Emotes.tick();
         MobileSupport.tick();
+
+        if (keyToggleSprint.isPressed()) {
+            Settings.toggleSprint = !Settings.toggleSprint;
+            Settings.save();
+            if (!Settings.toggleSprint) {
+                KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), false);
+            }
+        }
 
         if (mc.currentScreen != null) return;
         if (keySettings.isPressed()) {

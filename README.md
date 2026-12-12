@@ -4,7 +4,7 @@ Features
 - FPS counter and CPS counter (left | right) top-left
 - Keystrokes display: WASD, LMB/RMB with per-button CPS, space bar
 - Your own nametag above your head in third person
-- Emote menu (default key **B**): Party Dance, Wave, Spin, Cheer. Moving or jumping cancels. Client-side only, other players can't see them.
+- Emote menu (default key **B**): Groove, Wave, Spin, Cheer. You can **walk while emoting**; jumping, the Stop button or `/abdo stop` ends it. Client-side only, other players can't see them.
 - Settings screen (default key **Right Shift**): toggle each HUD element, and a one-click "Apply FPS boost settings" (fast graphics, minimal particles, no AO, no vsync, unlimited FPS, render distance capped at 6)
 
 Keys can be changed in Options > Controls > Abdo Client.
@@ -35,3 +35,12 @@ Tips: lower render distance and use "Apply FPS boost settings"; in Pojav setting
 
 ## Build without installing anything (GitHub Actions)
 Create a free GitHub repo, upload the contents of this folder (including the hidden `.github` folder), open the **Actions** tab, run "Build Abdo Client jar", then download the `AbdoClient-jar` artifact. It contains `AbdoClient-1.0.jar`.
+
+## New in this version
+- **Toggle sprint**: switch in the menu (or bind a key in Controls > Abdo Client). Shows "[Sprinting (Toggled)]" on the HUD.
+- **HUD editor**: menu > Edit HUD (or `/abdo hud`). Drag FPS, CPS, keystrokes and sprint status anywhere; click one and use Scale -/+; Reset restores defaults.
+- **New menu and logo**, drawn in code (no image files).
+- Commands: `/abdo`, `/abdo emotes`, `/abdo hud`, `/abdo stop`.
+
+## OptiFine
+OptiFine can't be bundled (it's separate, proprietary software). Download **OptiFine 1.8.9 HD U M5** from optifine.net, and put that jar in the same `mods` folder as AbdoClient. Both work together on Forge 1.8.9. Do not run the OptiFine installer on the Forge profile; just drop it in `mods`.

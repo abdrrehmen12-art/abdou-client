@@ -2,55 +2,92 @@ package com.fpsclient;
 
 import java.io.IOException;
 
-import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 
+/** Main Abdo Client menu. */
 public class SettingsGui extends GuiScreen {
+    private static final int PW = 260, PH = 214;
+    private static final String[] NAMES = {
+            "FPS counter", "CPS counter", "Keystrokes", "Own nametag", "Toggle sprint"};
+    private static final String[] BUTTONS = {"Edit HUD", "Emotes", "FPS boost"};
 
-    private static String onOff(boolean b) {
-        return b ? "ON" : "OFF";
-    }
-
-    private String label(int id) {
-        switch (id) {
-            case 0: return "FPS counter: " + onOff(Settings.showFps);
-            case 1: return "CPS counter: " + onOff(Settings.showCps);
-            case 2: return "Keystrokes: " + onOff(Settings.keystrokes);
-            case 3: return "Own nametag: " + onOff(Settings.ownNametag);
-            default: return "";
-        }
-    }
+    private int px, py;
+    private boolean boosted = false;
 
     @Override
     public void initGui() {
-        buttonList.clear();
-        int top = height / 4;
-        for (int i = 0; i < 4; i++) {
-            buttonList.add(new GuiButton(i, width / 2 - 100, top + i * 24, 200, 20, label(i)));
-        }
-        buttonList.add(new GuiButton(4, width / 2 - 100, top + 4 * 24 + 8, 200, 20, "Apply FPS boost settings"));
-        buttonList.add(new GuiButton(5, width / 2 - 100, top + 5 * 24 + 8, 200, 20, "Done"));
+        px = (width - PW) / 2;
+        py = (height - PH) / 2;
     }
 
-    @Override
-    protected void actionPerformed(GuiButton b) throws IOException {
-        switch (b.id) {
+    private static boolean get(int i) {
+        switch (i) {
+            case 0: return Settings.showFps;
+            case 1: return Settings.showCps;
+            case 2: return Settings.keystrokes;
+            case 3: return Settings.ownNametag;
+            default: return Settings.toggleSprint;
+        }
+    }
+
+    private static void flip(int i) {
+        switch (i) {
             case 0: Settings.showFps = !Settings.showFps; break;
             case 1: Settings.showCps = !Settings.showCps; break;
             case 2: Settings.keystrokes = !Settings.keystrokes; break;
             case 3: Settings.ownNametag = !Settings.ownNametag; break;
-            case 4: BoostTweaks.apply(); b.displayString = "FPS boost applied"; return;
-            case 5: Settings.save(); mc.displayGuiScreen(null); return;
+            default: Settings.toggleSprint = !Settings.toggleSprint; break;
         }
-        b.displayString = label(b.id);
         Settings.save();
     }
+
+    private int rowY(int i) { return py + 56 + i * 22; }
+    private int btnW() { return (PW - 24 - 12) / 3; }
+    private int btnX(int i) { return px + 12 + i * (btnW() + 6); }
+    private int btnY() { return py + PH - 34; }
 
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
-        drawCenteredString(fontRendererObj, "Abdo Client", width / 2, height / 4 - 20, 0xFFFFFF);
-        super.drawScreen(mx, my, pt);
+        FontRenderer fr = fontRendererObj;
+
+        Ui.rrect(px - 1, py - 1, px + PW + 1, py + PH + 1, 9, 0x44FFFFFF); // soft border
+        Ui.rrect(px, py, px + PW, py + PH, 8, Ui.BG);
+        Ui.header(fr, px, py, PW, "CLIENT  -  1.8.9");
+
+        for (int i = 0; i < NAMES.length; i++) {
+            int y = rowY(i);
+            boolean hover = Ui.hit(mx, my, px + 8, y - 4, PW - 16, 20);
+            if (hover) Ui.rrect(px + 8, y - 4, px + PW - 8, y + 16, 4, 0x18FFFFFF);
+            fr.drawString(NAMES[i], px + 16, y + 2, 0xFFFFFF);
+            Ui.toggle(px + PW - 16 - 26, y, get(i));
+        }
+
+        for (int i = 0; i < 3; i++) {
+            String label = (i == 2 && boosted) ? "Applied!" : BUTTONS[i];
+            Ui.button(fr, btnX(i), btnY(), btnW(), 22, label,
+                    Ui.hit(mx, my, btnX(i), btnY(), btnW(), 22), i == 0);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mx, int my, int btn) throws IOException {
+        if (btn != 0) return;
+        for (int i = 0; i < NAMES.length; i++) {
+            if (Ui.hit(mx, my, px + 8, rowY(i) - 4, PW - 16, 20)) {
+                flip(i);
+                return;
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            if (!Ui.hit(mx, my, btnX(i), btnY(), btnW(), 22)) continue;
+            if (i == 0) mc.displayGuiScreen(new HudEditorGui());
+            else if (i == 1) mc.displayGuiScreen(new EmoteGui());
+            else { BoostTweaks.apply(); boosted = true; }
+            return;
+        }
     }
 
     @Override

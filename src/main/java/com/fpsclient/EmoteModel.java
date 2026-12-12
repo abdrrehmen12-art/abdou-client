@@ -33,7 +33,7 @@ public class EmoteModel extends ModelPlayer {
         super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entity);
 
         if (Emotes.current != null && entity == Minecraft.getMinecraft().thePlayer) {
-            Emotes.pose(this, ageInTicks);
+            Emotes.pose(this, ageInTicks, limbSwingAmount < 0.05F);
             // keep the second skin layer in sync with the base layer
             copyModelAngles(bipedLeftLeg, bipedLeftLegwear);
             copyModelAngles(bipedRightLeg, bipedRightLegwear);

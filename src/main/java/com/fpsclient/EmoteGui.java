@@ -2,35 +2,60 @@ package com.fpsclient;
 
 import java.io.IOException;
 
-import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
 
+/** Emote picker. */
 public class EmoteGui extends GuiScreen {
-    private static final int STOP_ID = 100;
+    private static final int PW = 220;
+
+    private int px, py, ph;
 
     @Override
     public void initGui() {
-        buttonList.clear();
-        Emotes.Emote[] all = Emotes.Emote.values();
-        int top = height / 2 - (all.length * 24 + 24) / 2;
-        for (int i = 0; i < all.length; i++) {
-            buttonList.add(new GuiButton(i, width / 2 - 75, top + i * 24, 150, 20, all[i].label));
-        }
-        buttonList.add(new GuiButton(STOP_ID, width / 2 - 75, top + all.length * 24 + 4, 150, 20, "Stop emote"));
+        int n = Emotes.Emote.values().length;
+        ph = 60 + n * 26 + 34;
+        px = (width - PW) / 2;
+        py = (height - ph) / 2;
     }
 
-    @Override
-    protected void actionPerformed(GuiButton b) throws IOException {
-        if (b.id == STOP_ID) Emotes.stop();
-        else Emotes.start(Emotes.Emote.values()[b.id]);
-        mc.displayGuiScreen(null);
-    }
+    private int rowY(int i) { return py + 56 + i * 26; }
+    private int stopY() { return py + ph - 30; }
 
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
-        drawCenteredString(fontRendererObj, "Emotes", width / 2, height / 2 - 80, 0xFFFFFF);
-        super.drawScreen(mx, my, pt);
+        FontRenderer fr = fontRendererObj;
+
+        Ui.rrect(px - 1, py - 1, px + PW + 1, py + ph + 1, 9, 0x44FFFFFF);
+        Ui.rrect(px, py, px + PW, py + ph, 8, Ui.BG);
+        Ui.header(fr, px, py, PW, "EMOTES  -  walk while dancing");
+
+        Emotes.Emote[] all = Emotes.Emote.values();
+        for (int i = 0; i < all.length; i++) {
+            boolean active = Emotes.current == all[i];
+            Ui.button(fr, px + 12, rowY(i), PW - 24, 22, all[i].label,
+                    Ui.hit(mx, my, px + 12, rowY(i), PW - 24, 22), active);
+        }
+        Ui.button(fr, px + 12, stopY(), PW - 24, 22, "Stop emote",
+                Ui.hit(mx, my, px + 12, stopY(), PW - 24, 22), false);
+    }
+
+    @Override
+    protected void mouseClicked(int mx, int my, int btn) throws IOException {
+        if (btn != 0) return;
+        Emotes.Emote[] all = Emotes.Emote.values();
+        for (int i = 0; i < all.length; i++) {
+            if (Ui.hit(mx, my, px + 12, rowY(i), PW - 24, 22)) {
+                Emotes.start(all[i]);
+                mc.displayGuiScreen(null);
+                return;
+            }
+        }
+        if (Ui.hit(mx, my, px + 12, stopY(), PW - 24, 22)) {
+            Emotes.stop();
+            mc.displayGuiScreen(null);
+        }
     }
 
     @Override

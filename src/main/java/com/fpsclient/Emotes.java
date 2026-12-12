@@ -20,7 +20,7 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 public class Emotes {
 
     public enum Emote {
-        PARTY("Party Dance", 0),
+        PARTY("Groove", 0),
         WAVE("Wave", 100),
         SPIN("Spin", 0),
         CHEER("Cheer", 0);
@@ -59,11 +59,9 @@ public class Emotes {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null) { current = null; return; }
         ticks++;
-        boolean moved = mc.thePlayer.movementInput != null
-                && (mc.thePlayer.movementInput.moveForward != 0
-                || mc.thePlayer.movementInput.moveStrafe != 0
-                || mc.thePlayer.movementInput.jump);
-        if (moved || (current.duration > 0 && ticks > current.duration)) stop();
+        // walking does NOT cancel an emote; only jumping, the Stop button or its timer does
+        boolean jumped = mc.thePlayer.movementInput != null && mc.thePlayer.movementInput.jump;
+        if (jumped || (current.duration > 0 && ticks > current.duration)) stop();
     }
 
     /** Swap each skin renderer's main model for one that can apply emote poses. */
@@ -115,7 +113,7 @@ public class Emotes {
 
     // ---- limb poses, called from EmoteModel ----
 
-    public static void pose(ModelPlayer m, float t) {
+    public static void pose(ModelPlayer m, float t, boolean standing) {
         if (current == null) return;
         float s = (float) Math.sin(t * 0.5F);
         float pi = (float) Math.PI;
@@ -125,10 +123,14 @@ public class Emotes {
                 m.bipedLeftArm.rotateAngleX = -2.6F - s * 0.5F;
                 m.bipedRightArm.rotateAngleZ = 0.3F + s * 0.3F;
                 m.bipedLeftArm.rotateAngleZ = -0.3F + s * 0.3F;
-                m.bipedRightLeg.rotateAngleX = s * 0.7F;
-                m.bipedLeftLeg.rotateAngleX = -s * 0.7F;
+                if (standing) {
+                    m.bipedRightLeg.rotateAngleX = s * 0.7F;
+                    m.bipedLeftLeg.rotateAngleX = -s * 0.7F;
+                }
                 m.bipedHead.rotateAngleZ = s * 0.15F;
+                m.bipedHead.rotateAngleY = -s * 0.35F;
                 m.bipedBody.rotateAngleZ = s * 0.1F;
+                m.bipedBody.rotateAngleY = s * 0.3F;
                 break;
             case WAVE:
                 m.bipedRightArm.rotateAngleX = -2.8F;
@@ -146,8 +148,10 @@ public class Emotes {
                 m.bipedLeftArm.rotateAngleX = -pi + c * 0.25F;
                 m.bipedRightArm.rotateAngleZ = 0.4F;
                 m.bipedLeftArm.rotateAngleZ = -0.4F;
-                m.bipedRightLeg.rotateAngleX = 0.2F;
-                m.bipedLeftLeg.rotateAngleX = -0.2F;
+                if (standing) {
+                    m.bipedRightLeg.rotateAngleX = 0.2F;
+                    m.bipedLeftLeg.rotateAngleX = -0.2F;
+                }
                 break;
         }
     }
